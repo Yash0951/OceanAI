@@ -1,0 +1,891 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Document Authoring Platform</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .auth-container {
+            max-width: 400px;
+            margin: 100px auto;
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .auth-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #4a5568;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #4a5568;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            width: 100%;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.1);
+        }
+
+        .btn-secondary {
+            background: #718096;
+            margin-top: 10px;
+        }
+
+        .btn-success {
+            background: #48bb78;
+        }
+
+        .btn-danger {
+            background: #f56565;
+        }
+
+        .btn-warning {
+            background: #ed8936;
+        }
+
+        .dashboard {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .project-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .project-card {
+            background: #f7fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            padding: 20px;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        .project-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+
+        .project-card h3 {
+            color: #2d3748;
+            margin-bottom: 10px;
+        }
+
+        .project-type {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .project-type.docx {
+            background: #bee3f8;
+            color: #2b6cb0;
+        }
+
+        .project-type.pptx {
+            background: #fbd38d;
+            color: #c05621;
+        }
+
+        .editor {
+            display: grid;
+            grid-template-columns: 300px 1fr;
+            gap: 20px;
+            height: calc(100vh - 120px);
+        }
+
+        .sidebar {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .editor-main {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow-y: auto;
+        }
+
+        .content-block {
+            padding: 15px;
+            margin-bottom: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .content-block:hover {
+            border-color: #667eea;
+            background: #f7fafc;
+        }
+
+        .content-block.active {
+            border-color: #667eea;
+            background: #ebf8ff;
+        }
+
+        .content-block h4 {
+            margin-bottom: 5px;
+            color: #2d3748;
+        }
+
+        .content-block p {
+            font-size: 14px;
+            color: #718096;
+            margin: 0;
+        }
+
+        .text-editor {
+            min-height: 300px;
+            padding: 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 16px;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .refine-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .refine-controls input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.5);
+            z-index: 1000;
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .form-section {
+            margin-bottom: 20px;
+        }
+
+        .form-section h3 {
+            margin-bottom: 15px;
+            color: #4a5568;
+        }
+
+        .header-input {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .header-input input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+        }
+
+        .btn-small {
+            padding: 8px 16px;
+            font-size: 14px;
+        }
+
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .alert {
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+
+        .alert-success {
+            background: #c6f6d5;
+            color: #22543d;
+            border: 1px solid #9ae6b4;
+        }
+
+        .alert-error {
+            background: #fed7d7;
+            color: #742a2a;
+            border: 1px solid #feb2b2;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <!-- Login/Register Screen -->
+    <div id="authScreen" class="auth-container">
+        <h2 id="authTitle">Login</h2>
+        <form id="authForm">
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" required>
+            </div>
+            <button type="submit" class="btn">Login</button>
+            <button type="button" class="btn btn-secondary" id="switchAuthMode">Need an account? Register</button>
+        </form>
+    </div>
+
+    <!-- Dashboard -->
+    <div id="dashboardScreen" class="container hidden">
+        <div class="dashboard">
+            <div class="dashboard-header">
+                <h1>AI Document Authoring Platform</h1>
+                <div>
+                    <span id="userWelcome"></span>
+                    <button class="btn btn-secondary btn-small" id="logoutBtn">Logout</button>
+                </div>
+            </div>
+            
+            <div class="action-buttons">
+                <button class="btn" id="newProjectBtn">New Project</button>
+                <button class="btn btn-success" id="refreshProjectsBtn">Refresh</button>
+            </div>
+            
+            <div id="projectGrid" class="project-grid">
+                <!-- Projects will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Editor -->
+    <div id="editorScreen" class="container hidden">
+        <div class="editor">
+            <div class="sidebar">
+                <h3>Content Sections</h3>
+                <div id="contentBlocks">
+                    <!-- Content blocks will be loaded here -->
+                </div>
+                <div class="action-buttons">
+                    <button class="btn btn-warning" id="backToDashboard">Back to Dashboard</button>
+                    <button class="btn btn-success" id="generateContentBtn">Generate Content</button>
+                </div>
+            </div>
+            
+            <div class="editor-main">
+                <h2 id="currentProjectTitle"></h2>
+                
+                <div id="editorContent">
+                    <div class="text-editor" id="textEditor" contenteditable="true">
+                        Select a content block to edit...
+                    </div>
+                    
+                    <div class="refine-controls">
+                        <input type="text" id="refineInput" placeholder="Enter refinement instruction (e.g., 'make it shorter')">
+                        <button class="btn btn-warning" id="refineBtn">Refine</button>
+                    </div>
+                    
+                    <div class="action-buttons">
+                        <button class="btn btn-success" id="saveTextBtn">Save Changes</button>
+                        <button class="btn" id="exportBtn">Export Document</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- New Project Modal -->
+    <div id="newProjectModal" class="modal">
+        <div class="modal-content">
+            <h2>Create New Project</h2>
+            <form id="newProjectForm">
+                <div class="form-group">
+                    <label for="projectTitle">Project Title</label>
+                    <input type="text" id="projectTitle" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="projectType">Project Type</label>
+                    <select id="projectType" required>
+                        <option value="">Select type...</option>
+                        <option value="docx">Document (Word)</option>
+                        <option value="pptx">Presentation (PowerPoint)</option>
+                    </select>
+                </div>
+                
+                <div id="docxOptions" class="form-section hidden">
+                    <h3>Document Sections</h3>
+                    <div id="headerInputs">
+                        <div class="header-input">
+                            <input type="text" placeholder="Section header..." class="header-input-field">
+                            <button type="button" class="btn btn-danger btn-small" onclick="removeHeaderInput(this)">Remove</button>
+                        </div>
+                    </div>
+                    <button type="button" class="btn btn-secondary btn-small" onclick="addHeaderInput()">Add Section</button>
+                </div>
+                
+                <div id="pptxOptions" class="form-section hidden">
+                    <h3>Presentation Options</h3>
+                    <div class="form-group">
+                        <label for="numSlides">Number of Slides</label>
+                        <input type="number" id="numSlides" min="1" max="20" value="5">
+                    </div>
+                    <div class="form-group">
+                        <label>Or add specific slide titles:</label>
+                        <div id="slideTitleInputs">
+                            <div class="header-input">
+                                <input type="text" placeholder="Slide title..." class="slide-title-input">
+                                <button type="button" class="btn btn-danger btn-small" onclick="removeSlideTitleInput(this)">Remove</button>
+                            </div>
+                        </div>
+                        <button type="button" class="btn btn-secondary btn-small" onclick="addSlideTitleInput()">Add Slide Title</button>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button type="submit" class="btn">Create Project</button>
+                    <button type="button" class="btn btn-secondary" onclick="closeModal()">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Global variables
+        let currentUser = null;
+        let authToken = localStorage.getItem('authToken');
+        let currentProject = null;
+        let currentBlock = null;
+        let projects = [];
+
+        // API functions
+        async function apiCall(endpoint, method = 'GET', body = null) {
+            const options = {
+                method,
+                headers: {
+                    'Content-Type': 'application/json',
+                }
+            };
+
+            if (authToken) {
+                options.headers['Authorization'] = `Bearer ${authToken}`;
+            }
+
+            if (body) {
+                options.body = JSON.stringify(body);
+            }
+
+            try {
+                const response = await fetch(`http://localhost:8000${endpoint}`, options);
+                if (!response.ok) {
+                    if (response.status === 401) {
+                        logout();
+                        throw new Error('Authentication failed');
+                    }
+                    throw new Error(`HTTP error! status: ${response.status}`);
+                }
+                return await response.json();
+            } catch (error) {
+                console.error('API call failed:', error);
+                throw error;
+            }
+        }
+
+        // Authentication functions
+        async function login(username, password) {
+            try {
+                const data = await apiCall('/login', 'POST', { username, password });
+                authToken = data.access_token;
+                localStorage.setItem('authToken', authToken);
+                currentUser = { username };
+                showDashboard();
+            } catch (error) {
+                alert('Login failed: ' + error.message);
+            }
+        }
+
+        async function register(username, password) {
+            try {
+                const data = await apiCall('/register', 'POST', { username, password });
+                authToken = data.access_token;
+                localStorage.setItem('authToken', authToken);
+                currentUser = { username };
+                showDashboard();
+            } catch (error) {
+                alert('Registration failed: ' + error.message);
+            }
+        }
+
+        function logout() {
+            authToken = null;
+            currentUser = null;
+            localStorage.removeItem('authToken');
+            showAuthScreen();
+        }
+
+        // UI functions
+        function showAuthScreen() {
+            document.getElementById('authScreen').classList.remove('hidden');
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('editorScreen').classList.add('hidden');
+        }
+
+        function showDashboard() {
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.remove('hidden');
+            document.getElementById('editorScreen').classList.add('hidden');
+            document.getElementById('userWelcome').textContent = `Welcome, ${currentUser.username}!`;
+            loadProjects();
+        }
+
+        function showEditor(project) {
+            currentProject = project;
+            document.getElementById('authScreen').classList.add('hidden');
+            document.getElementById('dashboardScreen').classList.add('hidden');
+            document.getElementById('editorScreen').classList.remove('hidden');
+            document.getElementById('currentProjectTitle').textContent = project.title;
+            loadProjectContent(project.id);
+        }
+
+        // Project functions
+        async function loadProjects() {
+            try {
+                projects = await apiCall('/projects');
+                renderProjects();
+            } catch (error) {
+                console.error('Failed to load projects:', error);
+            }
+        }
+
+        function renderProjects() {
+            const grid = document.getElementById('projectGrid');
+            grid.innerHTML = '';
+
+            if (projects.length === 0) {
+                grid.innerHTML = '<p style="text-align: center; color: #718096;">No projects yet. Create your first project!</p>';
+                return;
+            }
+
+            projects.forEach(project => {
+                const card = document.createElement('div');
+                card.className = 'project-card';
+                card.innerHTML = `
+                    <h3>${project.title}</h3>
+                    <span class="project-type ${project.type}">${project.type.toUpperCase()}</span>
+                    <p style="margin-top: 10px; color: #718096;">
+                        Created: ${new Date(project.created_at).toLocaleDateString()}
+                    </p>
+                `;
+                card.onclick = () => showEditor(project);
+                grid.appendChild(card);
+            });
+        }
+
+        async function loadProjectContent(projectId) {
+            try {
+                const project = await apiCall(`/projects/${projectId}`);
+                renderContentBlocks(project.content_blocks);
+            } catch (error) {
+                console.error('Failed to load project content:', error);
+            }
+        }
+
+        function renderContentBlocks(blocks) {
+            const container = document.getElementById('contentBlocks');
+            container.innerHTML = '';
+
+            blocks.forEach((block, index) => {
+                const div = document.createElement('div');
+                div.className = 'content-block';
+                div.innerHTML = `
+                    <h4>${block.title}</h4>
+                    <p>${block.original_text ? 'Generated' : 'Empty'}</p>
+                `;
+                div.onclick = () => selectContentBlock(block, div);
+                container.appendChild(div);
+            });
+        }
+
+        function selectContentBlock(block, element) {
+            // Remove active class from all blocks
+            document.querySelectorAll('.content-block').forEach(el => el.classList.remove('active'));
+            
+            // Add active class to selected block
+            element.classList.add('active');
+            currentBlock = block;
+            
+            // Load content into editor
+            const textEditor = document.getElementById('textEditor');
+            textEditor.textContent = block.refined_text || block.original_text || 'No content generated yet.';
+        }
+
+        // Content generation and refinement
+        async function generateContent() {
+            if (!currentProject) return;
+
+            const btn = document.getElementById('generateContentBtn');
+            btn.innerHTML = '<span class="loading"></span> Generating...';
+            btn.disabled = true;
+
+            try {
+                await apiCall(`/generate/${currentProject.id}`, 'POST');
+                alert('Content generated successfully!');
+                loadProjectContent(currentProject.id);
+            } catch (error) {
+                alert('Content generation failed: ' + error.message);
+            } finally {
+                btn.innerHTML = 'Generate Content';
+                btn.disabled = false;
+            }
+        }
+
+        async function refineContent() {
+            if (!currentBlock) {
+                alert('Please select a content block first.');
+                return;
+            }
+
+            const prompt = document.getElementById('refineInput').value.trim();
+            if (!prompt) {
+                alert('Please enter a refinement instruction.');
+                return;
+            }
+
+            const btn = document.getElementById('refineBtn');
+            btn.innerHTML = '<span class="loading"></span> Refining...';
+            btn.disabled = true;
+
+            try {
+                const result = await apiCall(`/refine/${currentBlock.id}`, 'POST', { prompt });
+                
+                // Update the text editor with refined content
+                document.getElementById('textEditor').textContent = result.refined_text;
+                
+                // Update current block
+                currentBlock.refined_text = result.refined_text;
+                
+                alert('Content refined successfully!');
+            } catch (error) {
+                alert('Content refinement failed: ' + error.message);
+            } finally {
+                btn.innerHTML = 'Refine';
+                btn.disabled = false;
+            }
+        }
+
+        async function saveTextChanges() {
+            if (!currentBlock) {
+                alert('Please select a content block first.');
+                return;
+            }
+
+            const newText = document.getElementById('textEditor').textContent.trim();
+            if (!newText) {
+                alert('Content cannot be empty.');
+                return;
+            }
+
+            // Save to refined_text
+            currentBlock.refined_text = newText;
+            alert('Changes saved locally. Use "Refine" to apply AI improvements.');
+        }
+
+        async function exportProject() {
+            if (!currentProject) return;
+
+            const btn = document.getElementById('exportBtn');
+            btn.innerHTML = '<span class="loading"></span> Exporting...';
+            btn.disabled = true;
+
+            try {
+                const response = await fetch(`http://localhost:8000/export/${currentProject.id}`, {
+                    method: 'GET',
+                    headers: {
+                        'Authorization': `Bearer ${authToken}`
+                    }
+                });
+
+                if (!response.ok) {
+                    throw new Error('Export failed');
+                }
+
+                // Create download link
+                const blob = await response.blob();
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${currentProject.title}.${currentProject.type}`;
+                document.body.appendChild(a);
+                a.click();
+                window.URL.revokeObjectURL(url);
+                document.body.removeChild(a);
+
+            } catch (error) {
+                alert('Export failed: ' + error.message);
+            } finally {
+                btn.innerHTML = 'Export Document';
+                btn.disabled = false;
+            }
+        }
+
+        // Modal functions
+        function showNewProjectModal() {
+            document.getElementById('newProjectModal').classList.add('show');
+        }
+
+        function closeModal() {
+            document.getElementById('newProjectModal').classList.remove('show');
+            document.getElementById('newProjectForm').reset();
+            document.getElementById('docxOptions').classList.add('hidden');
+            document.getElementById('pptxOptions').classList.add('hidden');
+        }
+
+        function addHeaderInput() {
+            const container = document.getElementById('headerInputs');
+            const div = document.createElement('div');
+            div.className = 'header-input';
+            div.innerHTML = `
+                <input type="text" placeholder="Section header..." class="header-input-field">
+                <button type="button" class="btn btn-danger btn-small" onclick="removeHeaderInput(this)">Remove</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeHeaderInput(button) {
+            button.parentElement.remove();
+        }
+
+        function addSlideTitleInput() {
+            const container = document.getElementById('slideTitleInputs');
+            const div = document.createElement('div');
+            div.className = 'header-input';
+            div.innerHTML = `
+                <input type="text" placeholder="Slide title..." class="slide-title-input">
+                <button type="button" class="btn btn-danger btn-small" onclick="removeSlideTitleInput(this)">Remove</button>
+            `;
+            container.appendChild(div);
+        }
+
+        function removeSlideTitleInput(button) {
+            button.parentElement.remove();
+        }
+
+        // Form handlers
+        document.getElementById('authForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            
+            if (document.getElementById('switchAuthMode').textContent.includes('Register')) {
+                login(username, password);
+            } else {
+                register(username, password);
+            }
+        });
+
+        document.getElementById('switchAuthMode').addEventListener('click', () => {
+            const title = document.getElementById('authTitle');
+            const button = document.getElementById('switchAuthMode');
+            const submitBtn = document.querySelector('#authForm button[type="submit"]');
+            
+            if (title.textContent === 'Login') {
+                title.textContent = 'Register';
+                button.textContent = 'Already have an account? Login';
+                submitBtn.textContent = 'Register';
+            } else {
+                title.textContent = 'Login';
+                button.textContent = 'Need an account? Register';
+                submitBtn.textContent = 'Login';
+            }
+        });
+
+        document.getElementById('newProjectForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('projectTitle').value;
+            const type = document.getElementById('projectType').value;
+            
+            const projectData = {
+                title,
+                type
+            };
+
+            if (type === 'docx') {
+                const headers = Array.from(document.querySelectorAll('.header-input-field'))
+                    .map(input => input.value.trim())
+                    .filter(value => value);
+                
+                if (headers.length === 0) {
+                    alert('Please add at least one section header.');
+                    return;
+                }
+                
+                projectData.headers = headers;
+            } else if (type === 'pptx') {
+                const slideTitles = Array.from(document.querySelectorAll('.slide-title-input'))
+                    .map(input => input.value.trim())
+                    .filter(value => value);
+                
+                if (slideTitles.length === 0) {
+                    projectData.num_slides = parseInt(document.getElementById('numSlides').value);
+                } else {
+                    projectData.slide_titles = slideTitles;
+                }
+            }
+
+            try {
+                await apiCall('/projects', 'POST', projectData);
+                closeModal();
+                loadProjects();
+            } catch (error) {
+                alert('Failed to create project: ' + error.message);
+            }
+        });
+
+        document.getElementById('projectType').addEventListener('change', (e) => {
+            const type = e.target.value;
+            document.getElementById('docxOptions').classList.toggle('hidden', type !== 'docx');
+            document.getElementById('pptxOptions').classList.toggle('hidden', type !== 'pptx');
+        });
+
+        // Button event listeners
+        document.getElementById('logoutBtn').addEventListener('click', logout);
+        document.getElementById('newProjectBtn').addEventListener('click', showNewProjectModal);
+        document.getElementById('refreshProjectsBtn').addEventListener('click', loadProjects);
+        document.getElementById('backToDashboard').addEventListener('click', showDashboard);
+        document.getElementById('generateContentBtn').addEventListener('click', generateContent);
+        document.getElementById('refineBtn').addEventListener('click', refineContent);
+        document.getElementById('saveTextBtn').addEventListener('click', saveTextChanges);
+        document.getElementById('exportBtn').addEventListener('click', exportProject);
+
+        // Initialize app
+        function initializeApp() {
+            if (authToken) {
+                currentUser = { username: 'User' }; // We'll get the actual username from the token
+                showDashboard();
+            } else {
+                showAuthScreen();
+            }
+        }
+
+        // Start the application
+        initializeApp();
+    </script>
+</body>
+</html>
